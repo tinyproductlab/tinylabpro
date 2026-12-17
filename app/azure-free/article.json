@@ -1,0 +1,489 @@
+{
+  "title": "免费白嫖一年的微软云服务器，开通流程和坑一次说清",
+  "intro": "微软 Azure 的免费有两种开法。有学校邮箱、能过学术验证的走学生版：不用绑卡，送 100 美元额度管一年，免费机器能开满 12 个月。没有学生身份的走普通版：送 200 美元额度加 12 个月免费服务，但 200 美元只有 30 天，还要绑一张自己的银行卡。两种我都亲手开完了，下面先写注册，再开 Windows 和 Linux 各一台，开机器的步骤两边通用。",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "注册：学生版",
+      "id": "students"
+    },
+    {
+      "type": "paragraph",
+      "text": "开浏览器无痕窗口，打开面向学生的 Azure 页面，用微软账号登录，没有微软账号就先注册一个。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "点「免费开始使用」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image1.png",
+      "width": 690,
+      "height": 350,
+      "alt": "点「免费开始使用」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "到了验证学术地位的表单：名字、姓氏按学校记录填，国家选「中国」，出生日期填自己的，学校电子邮件地址填学校给的邮箱。学校名称可以不填，验证码没有也可不填，点「验证学术地位」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image2.png",
+      "width": 767,
+      "height": 827,
+      "alt": "到了验证学术地位的表单：名字、姓氏按学校记录填，国家选「中国」，出生日期填自己的，学校电子邮件地址填学校给的邮箱。学校名称可以不填，验证码没有也可不填，点「验证学术地位」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "微软学术验证团队会往学校邮箱发一封邮件，点邮件里的链接完成验证，链接 5 天内有效。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image3.png",
+      "width": 712,
+      "height": 381,
+      "alt": "微软学术验证团队会往学校邮箱发一封邮件，点邮件里的链接完成验证，链接 5 天内有效。"
+    },
+    {
+      "type": "paragraph",
+      "text": "出现这个页面就是验证通过了。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image4.png",
+      "width": 1212,
+      "height": 374,
+      "alt": "出现这个页面就是验证通过了。"
+    },
+    {
+      "type": "paragraph",
+      "text": "回到学生页完成注册：三个勾全勾上，点「注册」。不用绑卡，100 美元额度直接到账。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image5.png",
+      "width": 1343,
+      "height": 548,
+      "alt": "回到学生页完成注册：三个勾全勾上，点「注册」。不用绑卡，100 美元额度直接到账。"
+    },
+    {
+      "type": "paragraph",
+      "text": "学生版记住这几条：额度 100 美元，有效期 365 天；在校期间每年能重新认证，再领 100 美元。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "免费机器认 B2ats v2 和 B2pts v2 两个规格，每月各 750 小时，够一台整月不关机；B1s 那个规格不用管，现在开不出来。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "学生版只能在 5 个区域开机器：日本东部、日本西部、东亚、印尼中部、阿联酋北部。首选日本东部。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "机器本身不花钱，公网 IP 一个月三块多美元，从这 100 美元里扣，一年花不完。",
+      "id": null
+    },
+    {
+      "type": "heading",
+      "text": "注册：普通版",
+      "id": "regular"
+    },
+    {
+      "type": "paragraph",
+      "text": "开一个浏览器无痕窗口，打开 Azure 官网，用微软账号登录，进注册表单。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "点「免费试用 Azure」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image6.png",
+      "width": 758,
+      "height": 380,
+      "alt": "点「免费试用 Azure」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "用途选「供个人使用」，国家选「中国」，名字填拼音，通知邮箱填微软账号的邮箱，电话填自己的，点「下一步」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image7.png",
+      "width": 667,
+      "height": 768,
+      "alt": "用途选「供个人使用」，国家选「中国」，名字填拼音，通知邮箱填微软账号的邮箱，电话填自己的，点「下一步」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "我这边验证是自动完成的，你那边要填，就按邮箱或手机收到的填。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "出现这个对勾就是验证完成，点「下一步」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image8.png",
+      "width": 439,
+      "height": 486,
+      "alt": "出现这个对勾就是验证完成，点「下一步」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "地址填国内的就行，邮编跟城市对上（重庆填 400000）；三个勾全勾上，点「下一步」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image9.png",
+      "width": 674,
+      "height": 644,
+      "alt": "地址填国内的就行，邮编跟城市对上（重庆填 400000）；三个勾全勾上，点「下一步」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "按卡面填姓名、卡号、有效期、CVV，点「注册」。姓名必须是本人，卡也用自己的；地址不用跟卡对应，前面填的就行。页面写明了：不开通即用即付，就不会收费。绑完只有一笔 7 块钱左右的预授权冻结，不是扣款。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image10.png",
+      "width": 641,
+      "height": 794,
+      "alt": "按卡面填姓名、卡号、有效期、CVV，点「注册」。姓名必须是本人，卡也用自己的；地址不用跟卡对应，前面填的就行。页面写明了：不开通即用即付，就不会收费。绑完只有一笔 7 块钱左右的预授权冻结，不是扣款。"
+    },
+    {
+      "type": "paragraph",
+      "text": "普通版记住两条：200 美元只有 30 天，到期没用完也清零；到期前不转即用即付，12 个月免费服务也跟着停。机器免费，公网 IP 一个月三块多美元，先走这 200 美元，转了即用即付之后扣卡。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "普通版能开的区域看微软当时放不放，日本区我当时选不了，所以下面 Windows 开在东亚、Linux 开在东南亚。",
+      "id": null
+    },
+    {
+      "type": "heading",
+      "text": "免费额度里有什么",
+      "id": "free-services"
+    },
+    {
+      "type": "paragraph",
+      "text": "注册完进门户，查免费清单。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "顶部搜索框输入「免费服务」，点第一个结果。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image11.png",
+      "width": 535,
+      "height": 450,
+      "alt": "顶部搜索框输入「免费服务」，点第一个结果。"
+    },
+    {
+      "type": "paragraph",
+      "text": "找到虚拟机那一项，点卡片上的「创建」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image12.png",
+      "width": 1867,
+      "height": 783,
+      "alt": "找到虚拟机那一项，点卡片上的「创建」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "点「创建」。每月 750 小时免费，够一台整月不关机。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image13.png",
+      "width": 272,
+      "height": 291,
+      "alt": "点「创建」。每月 750 小时免费，够一台整月不关机。"
+    },
+    {
+      "type": "heading",
+      "text": "开一台 Windows",
+      "id": "windows"
+    },
+    {
+      "type": "paragraph",
+      "text": "学生版开机器，区域只能选日本东部、日本西部、东亚这几个，大小照样选 Standard_B2ats_v2，其余步骤和下面一样。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "资源组新建一个，区域选「东亚」，映像选带 [smalldisk] 的 Windows Server 2022，大小选 Standard_B2ats_v2，用户名自己设。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image14.png",
+      "width": 760,
+      "height": 759,
+      "alt": "资源组新建一个，区域选「东亚」，映像选带 [smalldisk] 的 Windows Server 2022，大小选 Standard_B2ats_v2，用户名自己设。"
+    },
+    {
+      "type": "paragraph",
+      "text": "密码自己设，入站端口选「允许所选端口」，只选 RDP (3389)，点「查看 + 创建」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image15.png",
+      "width": 775,
+      "height": 737,
+      "alt": "密码自己设，入站端口选「允许所选端口」，只选 RDP (3389)，点「查看 + 创建」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "核对大小是 Standard_B2ats_v2，点「创建」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image16.png",
+      "width": 805,
+      "height": 757,
+      "alt": "核对大小是 Standard_B2ats_v2，点「创建」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "点「转到资源」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image17.png",
+      "width": 838,
+      "height": 505,
+      "alt": "点「转到资源」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "这条免费通道建的机器可能没带公网 IP，没带就按下面三步补绑。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "公共 IP 地址是空的，点后面的「配置」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image18.png",
+      "width": 830,
+      "height": 370,
+      "alt": "公共 IP 地址是空的，点后面的「配置」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "点 ipconfig1 进编辑页，找到「关联公共 IP 地址」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image19.png",
+      "width": 561,
+      "height": 713,
+      "alt": "点 ipconfig1 进编辑页，找到「关联公共 IP 地址」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "勾上「关联公共 IP 地址」，公共 IP 选「新建」，点「确定」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image20.png",
+      "width": 561,
+      "height": 588,
+      "alt": "勾上「关联公共 IP 地址」，公共 IP 选「新建」，点「确定」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "连它用 Windows 自带的远程桌面。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "按 Win + R，输入 mstsc，点「确定」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image21.png",
+      "width": 404,
+      "height": 259,
+      "alt": "按 Win + R，输入 mstsc，点「确定」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "「计算机」填公网 IP，「用户名」填建机时设的，点「连接」，再输密码。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image22.png",
+      "width": 468,
+      "height": 559,
+      "alt": "「计算机」填公网 IP，「用户名」填建机时设的，点「连接」，再输密码。"
+    },
+    {
+      "type": "paragraph",
+      "text": "连上后先打开认官网 renguanwang.com，要装的软件从官网下。这台只有 1G 内存，轻办公用。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image23.png",
+      "width": 1328,
+      "height": 551,
+      "alt": "连上后先打开认官网 renguanwang.com，要装的软件从官网下。这台只有 1G 内存，轻办公用。"
+    },
+    {
+      "type": "heading",
+      "text": "开一台 Linux",
+      "id": "linux"
+    },
+    {
+      "type": "paragraph",
+      "text": "同样点「创建」，映像换 Ubuntu，区域选东南亚。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "注意：我这两台共用一份 750 小时，同开只够半个月，长期用的就留一台。",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "区域选「东南亚」，映像选 Ubuntu Server 24.04 x64，大小选 Standard_B2ats_v2，安全类型不动。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image24.png",
+      "width": 748,
+      "height": 687,
+      "alt": "区域选「东南亚」，映像选 Ubuntu Server 24.04 x64，大小选 Standard_B2ats_v2，安全类型不动。"
+    },
+    {
+      "type": "paragraph",
+      "text": "身份验证选「SSH 公钥」，密钥对起个名，入站端口只选 SSH (22)，点「查看 + 创建」。创建时会让下载私钥文件，只给一次，存好。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image25.png",
+      "width": 771,
+      "height": 742,
+      "alt": "身份验证选「SSH 公钥」，密钥对起个名，入站端口只选 SSH (22)，点「查看 + 创建」。创建时会让下载私钥文件，只给一次，存好。"
+    },
+    {
+      "type": "paragraph",
+      "text": "点「转到资源」。这台自动带公网 IP，不用补绑。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image26.png",
+      "width": 813,
+      "height": 517,
+      "alt": "点「转到资源」。这台自动带公网 IP，不用补绑。"
+    },
+    {
+      "type": "paragraph",
+      "text": "记下「公共 IP 地址」，登录要用。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image27.png",
+      "width": 853,
+      "height": 426,
+      "alt": "记下「公共 IP 地址」，登录要用。"
+    },
+    {
+      "type": "paragraph",
+      "text": "在自己电脑的终端里连它：",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "chmod 600 ~/Downloads/xinjiapo_key.pem",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "ssh -i ~/Downloads/xinjiapo_key.pem azureuser@公网IP",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "私钥文件名换成你下载的那个，「公网IP」换成刚记下的地址。第一次连输 yes，看到提示符变成 azureuser@主机名就是进去了。",
+      "id": null
+    },
+    {
+      "type": "heading",
+      "text": "最后，删机重开",
+      "id": "delete"
+    },
+    {
+      "type": "paragraph",
+      "text": "同一份 750 小时里，删了重建不另外花钱，还是扣这份小时数。换系统、换区域都这么删：",
+      "id": null
+    },
+    {
+      "type": "paragraph",
+      "text": "只勾这三行：虚拟机、系统磁盘、网络接口，点「删除」。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image28.png",
+      "width": 1049,
+      "height": 506,
+      "alt": "只勾这三行：虚拟机、系统磁盘、网络接口，点「删除」。"
+    },
+    {
+      "type": "paragraph",
+      "text": "输入「删除」，点红色「删除」。公网 IP、虚拟网络、安全组会留下来，下次建机还能复用。",
+      "id": null
+    },
+    {
+      "type": "image",
+      "src": "/azure-free/image29.png",
+      "width": 813,
+      "height": 753,
+      "alt": "输入「删除」，点红色「删除」。公网 IP、虚拟网络、安全组会留下来，下次建机还能复用。"
+    },
+    {
+      "type": "paragraph",
+      "text": "用 AI 把小想法做成真产品，边做边验证；也实测有趣的技术，分享出来。绝不发没亲手操作过的内容。你有想测、想做的需求，也欢迎发给我试试。网站 tinyplab.com",
+      "id": null
+    }
+  ]
+}

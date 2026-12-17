@@ -27,6 +27,7 @@ export default defineConfig(async () => {
         config: {
           main: 'vinext/server/fetch-handler',
           compatibility_flags: ['nodejs_compat'],
+          r2_buckets: [{ binding: 'DOWNLOADS', bucket_name: 'tinylab-downloads' }],
           d1_databases: [
             {
               binding: 'MESSAGE_BOARD',

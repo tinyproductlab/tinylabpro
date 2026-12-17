@@ -1,0 +1,946 @@
+[
+  {
+    "type": "text",
+    "text": "电脑上跑了一个网页，想让朋友在外面也能打开，怎么做？这次我实测了两种内网穿透方法。有云服务器，可以用 frp 自己搭入口；没有服务器和域名，可以用 Cloudflare 生成一个临时 HTTPS 网址。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "第零步 选服务器还是免服务器方案",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "已有亚马逊 AWS、谷歌 Google Cloud、微软 Azure 或甲骨文 Oracle Cloud 的云服务器，都可以用 frp。关键是机器有公网 IPv4、能 SSH 登录、允许放行所需端口；厂商不是限制条件。没有服务器，直接使用后面的 Cloudflare 临时隧道方案。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "云服务器需要自行开通并核对费用、地区和公网网络配置，不承诺一定能申请到免费资源。微软云的开通流程可以先看我之前的图文教程。",
+    "level": 0
+  },
+  {
+    "type": "link",
+    "text": "旧教程 微软云服务器开通流程和踩坑记录",
+    "href": "https://tinylabpro.com/azure-free"
+  },
+  {
+    "type": "link",
+    "text": "AWS Lightsail 官网",
+    "href": "https://aws.amazon.com/lightsail/"
+  },
+  {
+    "type": "link",
+    "text": "Google Cloud 官网",
+    "href": "https://cloud.google.com/"
+  },
+  {
+    "type": "link",
+    "text": "Microsoft Azure 官网",
+    "href": "https://azure.microsoft.com/"
+  },
+  {
+    "type": "link",
+    "text": "Oracle Cloud 官网",
+    "href": "https://www.oracle.com/cloud/"
+  },
+  {
+    "type": "text",
+    "text": "先看操作位置：本机 Windows 用 PowerShell，本机 Mac 用终端；写着“服务器执行”的命令，必须先 SSH 登录云服务器后再运行。复制时不要带终端前面的 PS C:\\>、用户名或 $ 提示符。示例 IP 203.0.113.10 与域名 frp.example.com 都不能直接用。"
+  },
+  {
+    "type": "heading",
+    "text": "准备本地测试网页",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "下面以 Windows 为例，测试网页使用 8081 端口。你已经有网页服务，就直接打开 http://127.0.0.1:8081，确认页面正常；没有的话，可以用 Python 临时搭一个。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "先从 Python 官网安装 Python。新建一个空文件夹，在里面新建 index.html，用记事本写入下面这句话并保存。文件扩展名要是 .html，不是 .txt。",
+    "level": 0
+  },
+  {
+    "type": "link",
+    "text": "Python 官方下载",
+    "href": "https://www.python.org/downloads/windows/"
+  },
+  {
+    "type": "code",
+    "text": "这是我家里的测试页面",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "在这个文件夹的地址栏输入 powershell，回车打开窗口，再运行：",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "py -m http.server 8081 --bind 127.0.0.1",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "浏览器打开 http://127.0.0.1:8081，看到页面就可以继续。这个窗口保持打开。只在专门的测试文件夹启动，避免把私人文件目录一起分享出去。",
+    "level": 0
+  },
+  {
+    "type": "image",
+    "src": "/frp/image1.png",
+    "text": "图一  先确认本地网页能打开",
+    "boxes": [],
+    "command": false
+  },
+  {
+    "type": "heading",
+    "text": "Windows 一次建立测试页面",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "如果还没有 index.html：在桌面新建一个“内网测试”文件夹，打开文件夹，在地址栏输入 powershell 并按回车。复制下面两条命令；第一条写网页，第二条启动服务。保持窗口打开，浏览器访问 http://127.0.0.1:8081。不要在私人文件目录运行这个测试服务。"
+  },
+  {
+    "type": "code",
+    "text": "Set-Content -Path .\\index.html -Value '<!doctype html><meta charset=\"utf-8\"><p>这是我家里的测试页面</p>' -Encoding UTF8\npy -m http.server 8081 --bind 127.0.0.1"
+  },
+  {
+    "type": "text",
+    "text": "如果提示找不到 py：先按上方官网安装 Python，再新开 PowerShell。端口被占用时，关闭以前的测试窗口，或把本文所有对应的本地 8081 一起改成自己的端口。"
+  },
+  {
+    "type": "heading",
+    "text": "Mac 测试页面这样建立",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "先安装 Python 3，在终端运行下面三行。它会在家目录建立专用 frp-test-web 文件夹并写入测试网页。保持窗口打开，访问相同的本地地址。"
+  },
+  {
+    "type": "code",
+    "text": "mkdir -p \"$HOME/frp-test-web\" && cd \"$HOME/frp-test-web\"\nprintf '%s\\n' '<!doctype html><meta charset=\"utf-8\"><p>这是我家里的测试页面</p>' > index.html\npython3 -m http.server 8081 --bind 127.0.0.1"
+  },
+  {
+    "type": "heading",
+    "text": "方案一 有服务器用 frp",
+    "level": 1
+  },
+  {
+    "type": "text",
+    "text": "frp 不要求必须用 Ubuntu，也支持其他 Linux 发行版和 Windows 服务端。这里为了统一命令，以一台有公网 IPv4 的 Ubuntu 云服务器为例。这里使用 frp 0.72.0，服务端叫 frps，运行在云服务器；客户端叫 frpc，运行在 Windows 电脑。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "第一步 放行端口并登录服务器",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "在云控制台的防火墙或安全组里，放行 TCP 7890 和 TCP 18081。7890 用来连接客户端，18081 是本次基础测试的网页入口；SSH 管理端口保留原有设置。如果系统启用了 UFW，也要放行这两个端口。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "下面的 203.0.113.10 是示例 IP，必须换成自己的服务器公网 IP。ubuntu 是示例用户名，server.pem 是你自己的 SSH 密钥路径。在本机 PowerShell 登录：",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "ssh -i \"C:\\你的密钥目录\\server.pem\" ubuntu@203.0.113.10",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "本机登录时：私钥路径换成自己下载的 .pem，ubuntu 换成云平台给的用户名；不要填 Windows 用户名。SSH 默认 22 端口，如果改过端口，在 ssh 后加 -p 实际端口。第一次连接前与云平台提供的信息核对服务器指纹。登录成功后，后续 Linux 命令才是在服务器运行。"
+  },
+  {
+    "type": "heading",
+    "text": "第二步 下载并配置服务端",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "若 UFW 已启用，在服务器运行 sudo ufw status 查看状态，再按下面的命令放行。这里不执行 ufw enable，避免新手在未放行 SSH 时把自己锁在外面。",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "sudo ufw allow 7890/tcp\nsudo ufw allow 18081/tcp",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "本文以 Ubuntu 24.04、x86_64（amd64）服务器为例；其他系统或架构选择对应安装包。下面命令在 SSH 登录后的服务器运行。",
+    "level": 0
+  },
+  {
+    "type": "link",
+    "text": "frp 0.72.0 官方发布页",
+    "href": "https://github.com/fatedier/frp/releases/tag/v0.72.0"
+  },
+  {
+    "type": "code",
+    "text": "mkdir -p ~/frp-test && cd ~/frp-test\ncurl -fL --retry 2 \\\n https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_linux_amd64.tar.gz \\\n -o frp.tar.gz\ntar -xzf frp.tar.gz\ncd frp_0.72.0_linux_amd64\nnano frps.toml",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "用下面的内容替换 frps.toml。YOUR_TOKEN 换成自己设置的长随机字符串，等会儿客户端要填写同一个值。nano 按 Ctrl+O、回车保存，再按 Ctrl+X 退出。",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "bindPort = 7890\nproxyBindAddr = \"0.0.0.0\"\nauth.method = \"token\"\nauth.token = \"YOUR_TOKEN\"",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "Token 在本文统一只用英文字母和数字，建议随机生成至少 32 位；不要用中文、空格或中文标点。YOUR_TOKEN 只是占位符，不能直接沿用。服务端与客户端必须完全一致。这是为了减少复制和输入错误，不是说 frp 协议仅允许字母数字。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "先检查配置，再启动服务。看到启动成功后，保留这个 SSH 窗口：",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "chmod 600 frps.toml\n./frps verify -c ./frps.toml\n./frps -c ./frps.toml",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "检查配置显示 syntax is ok 后，运行 frps 会一直占用这个 SSH 窗口，这是正常的。先别关窗口。若提示 address already in use，通常是以前已经启动过同一个服务，先检查，不要反复启动。"
+  },
+  {
+    "type": "heading",
+    "text": "第三步 Windows 配置客户端",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "下载 Windows 64 位压缩包，解压后找到 frpc.exe 和 frpc.toml。用记事本编辑 frpc.toml，替换成下方配置。IP 和 Token 都要改成自己的；文件不要保存成 frpc.toml.txt。",
+    "level": 0
+  },
+  {
+    "type": "link",
+    "text": "Windows 64 位 frp 官方下载",
+    "href": "https://github.com/fatedier/frp/releases/download/v0.72.0/frp_0.72.0_windows_amd64.zip"
+  },
+  {
+    "type": "code",
+    "text": "serverAddr = \"203.0.113.10\"\nserverPort = 7890\nauth.method = \"token\"\nauth.token = \"YOUR_TOKEN\"\n\n[[proxies]]\nname = \"web-8081\"\ntype = \"tcp\"\nlocalIP = \"127.0.0.1\"\nlocalPort = 8081\nremotePort = 18081",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "在包含 frpc.exe 的文件夹地址栏输入 powershell，再运行下面两条命令。保持本地网页窗口和这个客户端窗口都不关闭。",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": ".\\frpc.exe verify -c .\\frpc.toml\n.\\frpc.exe -c .\\frpc.toml",
+    "level": 0
+  },
+  {
+    "type": "image",
+    "src": "/frp/image2.png",
+    "text": "客户端原始截图 这里只展示登录成功",
+    "boxes": [
+      [
+        1.999074074074074,
+        48.99630277242859,
+        96.00045454545455,
+        20.998415473897968
+      ]
+    ],
+    "command": false
+  },
+  {
+    "type": "text",
+    "text": "正常连接要依次看到 login to server success 和代理 start success。原截图只保留了第一部分，因此不能把它单独当作穿透成功证明；最后以外网浏览器实际打开网页为准。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "本机是 Mac 时如何启动 frpc",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "上方配置在 Mac 同样适用。M 系列芯片下载 Darwin arm64，Intel 下载 Darwin amd64；解压，确保 frpc 与 frpc.toml 在同一个文件夹。打开终端，先输入 cd 加一个空格，把该文件夹从 Finder 拖进终端，再按回车。然后运行："
+  },
+  {
+    "type": "code",
+    "text": "chmod +x ./frpc\n./frpc verify -c ./frpc.toml\n./frpc -c ./frpc.toml"
+  },
+  {
+    "type": "text",
+    "text": "Windows 运行的是 frpc.exe；Mac 运行的是 frpc。看到 start proxy success 后，再去做手机外网测试。本地网页服务也必须保持运行。"
+  },
+  {
+    "type": "heading",
+    "text": "第四步 手机关闭 Wi-Fi 测试",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "手机改用移动网络，在浏览器打开 http://你的服务器公网IP:18081。看到刚才的测试页面，说明基础穿透已经完成。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "这里是 HTTP 测试入口，浏览器到服务器这一段仍是明文；frp 开启 TLS 保护的是服务端与客户端之间的连接。不要在这个 HTTP 测试页传账号密码。需要登录使用时，先配置 HTTPS。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "localPort 是内网网页端口，remotePort 是服务器对外映射端口，二者不要求相同。例子里 8081 对 18081；换端口时同步修改对应配置和防火墙。7890 是独立的控制连接端口，要保证 serverPort 与 bindPort 一致。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "用域名升级 HTTPS 的配置步骤",
+    "level": 1
+  },
+  {
+    "type": "text",
+    "text": "基础 HTTP 跑通后，可以再套一层 Nginx 反向代理，用 Certbot 申请免费的域名证书。下面以 Ubuntu 24.04、新建的 Nginx 站点为例，适用于尚未部署其他网站的测试服务器；已有网站不要直接覆盖配置，也不要在已完成 HTTPS 的服务器上重复执行。",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "先准备一个自己拥有并能管理 DNS 的域名。示例使用 frp.example.com，操作时全部换成自己的完整子域名。本节只讲域名证书，不是给裸 IP 申请证书。",
+    "level": 2
+  },
+  {
+    "type": "heading",
+    "text": "第一步 在 Cloudflare 添加解析",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "登录 Cloudflare，选中自己的域名，进入 DNS → Records → Add record。类型选 A，Name 填 frp，IPv4 address 填服务器公网 IP；Proxy status 选 DNS only（灰云），TTL 选 Auto，然后保存。若有同名 AAAA 记录，必须确认它也指向可用的服务器，否则先处理错误记录。",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "下面两张是本次实际填写与保存的截图，公网 IP 已打码。截图使用 frp.tinylabpro.com，仅作示例；读者请填写自己的域名和地址。",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "    ",
+    "level": 2
+  },
+  {
+    "type": "image",
+    "src": "/frp/https-image5.png",
+    "text": "Cloudflare A 记录填写 公网 IP 已打码",
+    "command": false
+  },
+  {
+    "type": "image",
+    "src": "/frp/https-image6.png",
+    "text": "Cloudflare A 记录填写 公网 IP 已打码",
+    "command": false
+  },
+  {
+    "type": "text",
+    "text": "左图填写 A 记录并选择 DNS only，右图确认记录已保存。",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "在自己电脑的 PowerShell 或终端运行下方命令，确认解析结果是自己的服务器公网 IP。DNS 未生效时，先不要申请证书。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "nslookup frp.example.com"
+  },
+  {
+    "type": "heading",
+    "text": "第二步 开放 80 和 443 并安装工具",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "云控制台的防火墙／安全组放行 TCP 80、443。80 用于证书验证和跳转，443 是用户访问 HTTPS 的入口。原来的 7890 继续保留；18081 等 HTTPS 验证成功后再关闭公网访问。",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "以下命令在服务器运行。若 UFW 已启用，也要增加这两条放行规则；不要为了照抄本节才开启 UFW。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo ufw allow 80/tcp\nsudo ufw allow 443/tcp"
+  },
+  {
+    "type": "code",
+    "text": "sudo apt update\nsudo apt install -y nginx certbot python3-certbot-nginx\nsudo systemctl enable --now nginx"
+  },
+  {
+    "type": "heading",
+    "text": "第三步 建立反向代理站点",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "在服务器运行下面的命令，创建一个独立的站点文件。不要覆盖已有网站的文件。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo nano /etc/nginx/sites-available/frp-web"
+  },
+  {
+    "type": "text",
+    "text": "把下面内容写入文件。frp.example.com 换成自己的完整子域名；18081 必须与 frpc.toml 中的 remotePort 一致。按 Ctrl+O、回车保存，再按 Ctrl+X 退出。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "server {\n    listen 80;\n    server_name frp.example.com;\n    location / {\n        proxy_pass http://127.0.0.1:18081;\n        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"upgrade\";\n        proxy_read_timeout 3600s;\n        proxy_buffering off;\n    }\n}"
+  },
+  {
+    "type": "text",
+    "text": "启用站点并检查配置。只有 nginx -t 显示 successful 后，才运行 reload；软链接若已存在，先核对，不要用强制覆盖参数。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo ln -s /etc/nginx/sites-available/frp-web \\\n  /etc/nginx/sites-enabled/frp-web\nsudo nginx -t\nsudo systemctl reload nginx"
+  },
+  {
+    "type": "text",
+    "text": "先访问 http://自己的子域名，确认能打开同一个测试网页。此时地址不需要加 :18081，但仍是 HTTP。如果返回 502，先检查 frps、frpc 和本地 8081 网页是否还在运行，暂时不要继续申请证书。",
+    "level": 2
+  },
+  {
+    "type": "heading",
+    "text": "第四步 申请证书并启用 HTTPS",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "确认 DNS 正确、80 能从外网访问后，在服务器运行：",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo certbot --nginx -d frp.example.com --redirect"
+  },
+  {
+    "type": "text",
+    "text": "按提示填写用于接收证书通知的邮箱，阅读并自行同意 Let’s Encrypt 订户协议。证书免费，不需要绑卡。Certbot 会申请证书并修改这个 Nginx 站点，启用 443，把 HTTP 跳转到 HTTPS。若申请失败，先排查 DNS、80 端口和 Nginx 配置，不要连续反复申请。",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "成功后运行下方检查。再让手机关闭 Wi-Fi，用移动网络访问 https://自己的子域名。看到测试网页，并且浏览器没有证书警告，才算这一步完成。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo nginx -t\nsudo systemctl reload nginx\ncurl -I https://frp.example.com"
+  },
+  {
+    "type": "text",
+    "text": "本次实际测试地址是 https://frp.tinylabpro.com/，返回了“这是我家里的测试页面”。下图只截取实际网页内容；读者访问自己的域名，不要照抄演示地址。",
+    "level": 2
+  },
+  {
+    "type": "image",
+    "src": "/frp/https-image7.png",
+    "text": "通过已配置 HTTPS 的域名实际访问测试网页",
+    "command": false
+  },
+  {
+    "type": "text",
+    "text": "通过已配置 HTTPS 的域名实际访问测试网页",
+    "level": 2
+  },
+  {
+    "type": "heading",
+    "text": "第五步 关闭旧的公网 HTTP 入口",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "先确认 HTTPS 能正常打开，再回到运行 frps 的 SSH 窗口，按 Ctrl+C 停止这个前台进程。在原 frps.toml 中，只把 proxyBindAddr 改为下面这一行，其他配置和 Token 保持原值。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "proxyBindAddr = \"127.0.0.1\""
+  },
+  {
+    "type": "text",
+    "text": "仍在 frps 程序所在文件夹，检查配置并重新启动；保留这个窗口。frpc 通常会自动重新连接，客户端的 remotePort 仍然是 18081，不用改成 443。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "./frps verify -c ./frps.toml\n./frps -c ./frps.toml"
+  },
+  {
+    "type": "text",
+    "text": "再用手机确认 HTTPS 正常后，在云防火墙／安全组删除 18081 的公网放行规则；UFW 若之前添加过对应规则，也删除它。7890、80、443 保留。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo ufw delete allow 18081/tcp"
+  },
+  {
+    "type": "text",
+    "text": "这时入口关系是：访问者 → HTTPS 443 的 Nginx → 服务器本机 127.0.0.1:18081 → frp → 内网网页。旧的 http://公网IP:18081 无法再从外网打开是预期结果，用户以后使用 HTTPS 域名。",
+    "level": 2
+  },
+  {
+    "type": "heading",
+    "text": "第六步 检查自动续期",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "按本节用 Ubuntu 软件包安装 Certbot 后，启用并检查续期定时器，再做一次测试环境的续期演练。演练成功不代表已经重新签发正式证书。80 端口和域名解析需继续保持可用；不要同时安装另一套 Certbot 造成混用。",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "sudo systemctl enable --now certbot.timer\nsudo systemctl status certbot.timer --no-pager\nsudo certbot renew --dry-run"
+  },
+  {
+    "type": "text",
+    "text": "看到所有模拟续期成功，说明演练通过。之后定期检查续期任务与证书有效期；下面继续配置开机自启，也可选择页面中的一键部署路线。",
+    "level": 2
+  },
+  {
+    "type": "heading",
+    "text": "frp 常驻运行和开机自启",
+    "level": 1
+  },
+  {
+    "type": "text",
+    "text": "先把前面的手工连接测试成功，再做这一节。服务器上的 frps、本机上的 frpc、本地网页服务是三个独立进程，不能只设置其中一个就以为全部自动启动。使用后面的“一键服务器部署包”安装的人，服务器常驻服务已经配好，不要重复这一节。"
+  },
+  {
+    "type": "heading",
+    "text": "服务器 frps 用 systemd 托管",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "在原来运行 frps 的 SSH 窗口按 Ctrl+C 停止前台进程，然后保持在解压目录内。下面命令建立独立的无登录账户，将程序和现有配置复制到固定目录。若这些路径已经有部署文件，先核对已有服务，不要直接覆盖。"
+  },
+  {
+    "type": "code",
+    "text": "sudo useradd --system --no-create-home --shell /usr/sbin/nologin frps\nsudo install -d -m 755 /opt/frp\nsudo install -m 755 ./frps /opt/frp/frps\nsudo install -d -m 750 -o root -g frps /etc/frp\nsudo install -m 640 -o root -g frps ./frps.toml /etc/frp/frps.toml\nsudo nano /etc/systemd/system/frps.service"
+  },
+  {
+    "type": "text",
+    "text": "编辑器里写入以下内容。仍然是 Ctrl+O、回车保存，Ctrl+X 退出。"
+  },
+  {
+    "type": "code",
+    "text": "[Unit]\nDescription=frp server\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nUser=frps\nGroup=frps\nExecStart=/opt/frp/frps -c /etc/frp/frps.toml\nRestart=on-failure\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target"
+  },
+  {
+    "type": "code",
+    "text": "sudo -u frps /opt/frp/frps verify -c /etc/frp/frps.toml\nsudo systemctl daemon-reload\nsudo systemctl enable --now frps\nsudo systemctl status frps --no-pager"
+  },
+  {
+    "type": "text",
+    "text": "看到 active (running)，说明服务已经启动。再运行 is-enabled 应显示 enabled。之后可以退出 SSH，服务器服务仍会运行。配置以后改 /etc/frp/frps.toml，改完验证并 restart；不要再启动解压目录的前台 frps。"
+  },
+  {
+    "type": "code",
+    "text": "sudo systemctl is-enabled frps\nsudo journalctl -u frps -n 60 --no-pager\nsudo systemctl restart frps"
+  },
+  {
+    "type": "heading",
+    "text": "Windows 客户端登录后自动启动",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "先把 frpc.exe、frpc.toml 放进固定文件夹，例如 C:\\frp，手动连接成功后关闭前台 frpc。按 Win+R，输入 taskschd.msc 打开“任务计划程序”。选择“创建任务”，名称填 frpc。触发器选“登录时”，用户选自己的 Windows 账号；操作选“启动程序”。"
+  },
+  {
+    "type": "text",
+    "text": "程序填写 C:\\frp\\frpc.exe；添加参数填写 -c \"C:\\frp\\frpc.toml\"；起始于填写 C:\\frp。三个字段分开填，起始于不要加引号。设置页勾选“任务失败时每隔 1 分钟重新启动”，取消运行时限，已在运行时选“不启动新实例”。笔记本按需取消“仅交流电源时启动”。保存后右键任务→运行，再检查手机网页。"
+  },
+  {
+    "type": "text",
+    "text": "这表示你登录 Windows 后自动运行，不是无人登录时的系统服务。要停用：任务计划程序中右键 frpc→结束，再禁用任务。重启后本地网页也必须自动运行；实际应用按它自己的方式设置。测试用 Python 网页可以建立第二个登录任务。"
+  },
+  {
+    "type": "text",
+    "text": "找到 Python 实际程序路径：在 PowerShell 运行下面这条。第二个任务的程序填输出路径，参数填 -m http.server 8081 --bind 127.0.0.1，起始于填测试网页文件夹的绝对路径。不要把私人文件夹设为起始目录。"
+  },
+  {
+    "type": "code",
+    "text": "py -c \"import sys; print(sys.executable)\""
+  },
+  {
+    "type": "heading",
+    "text": "Mac 客户端登录后自动启动",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "把 frpc 和 frpc.toml 放进家目录的 frp-client 文件夹。下面准备目录，打开 Finder 后把两个文件拖进去；先手动验证配置并连接成功，再关闭前台客户端。"
+  },
+  {
+    "type": "code",
+    "text": "mkdir -p \"$HOME/frp-client\" \"$HOME/Library/LaunchAgents\" \"$HOME/Library/Logs/frp\"\nopen \"$HOME/frp-client\""
+  },
+  {
+    "type": "text",
+    "text": "下面用已安装的 Python 3 自动写 launchd 配置，路径按自己的家目录生成，不用手改用户名。它只托管 frpc，不会替你启动网页服务。"
+  },
+  {
+    "type": "code",
+    "text": "python3 - <<'PY'\nfrom pathlib import Path\nimport plistlib\nh = Path.home()\np = h / \"Library/LaunchAgents/com.tinyproductlab.frpc.plist\"\ndata = {\n \"Label\": \"com.tinyproductlab.frpc\",\n \"ProgramArguments\": [str(h/\"frp-client/frpc\"), \"-c\", str(h/\"frp-client/frpc.toml\")],\n \"WorkingDirectory\": str(h/\"frp-client\"),\n \"RunAtLoad\": True, \"KeepAlive\": True, \"ThrottleInterval\": 10,\n \"StandardOutPath\": str(h/\"Library/Logs/frp/frpc.log\"),\n \"StandardErrorPath\": str(h/\"Library/Logs/frp/frpc-error.log\")\n}\np.write_bytes(plistlib.dumps(data))\nprint(p)\nPY"
+  },
+  {
+    "type": "code",
+    "text": "chmod +x \"$HOME/frp-client/frpc\"\nlaunchctl bootstrap \"gui/$(id -u)\" \"$HOME/Library/LaunchAgents/com.tinyproductlab.frpc.plist\"\nlaunchctl print \"gui/$(id -u)/com.tinyproductlab.frpc\""
+  },
+  {
+    "type": "text",
+    "text": "加载后再次验证手机外网访问。查看日志可以打开家目录 Library/Logs/frp。要停用自启，运行下面的卸载命令；不要在已加载时反复 bootstrap。Mac 休眠或网络断开时无法继续为外网提供本地服务。"
+  },
+  {
+    "type": "code",
+    "text": "launchctl bootout \"gui/$(id -u)\" \"$HOME/Library/LaunchAgents/com.tinyproductlab.frpc.plist\""
+  },
+  {
+    "type": "heading",
+    "text": "方案二 没有服务器用 Cloudflare",
+    "level": 1
+  },
+  {
+    "type": "text",
+    "text": "这个临时隧道办法不用自己购买服务器和域名，也不用注册或登录 Cloudflare 账号。Windows、Mac 和 Linux 都支持。所需组件是 cloudflared，另外要有一个已运行的本地网页；Python 只是本文的测试网页工具，已有网页服务就不用额外装。先保持上方的本地网页正常运行，再安装 cloudflared。它和 frpc 是不同工具，这套方案不需要启动 frpc。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "第一步 安装 cloudflared 按系统选择",
+    "level": 2
+  },
+  {
+    "type": "heading",
+    "text": "Windows 用户",
+    "level": 3
+  },
+  {
+    "type": "text",
+    "text": "在任意目录打开 PowerShell，运行下面的安装命令。安装程序出现确认提示时，按提示完成。",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "winget install --id Cloudflare.cloudflared --exact",
+    "level": 0
+  },
+  {
+    "type": "image",
+    "src": "/frp/image4.png",
+    "text": "图三  安装结果显示已成功安装",
+    "boxes": [
+      [
+        1.999074074074074,
+        75.49597582797597,
+        22.998973063973065,
+        14.004261541808043
+      ]
+    ],
+    "command": false
+  },
+  {
+    "type": "text",
+    "text": "安装完成后，关闭这个窗口，再新开一个 PowerShell，检查命令是否可用：",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "cloudflared --version",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "能显示版本就可以继续。如果没有 winget，也可以从官方页面下载 Windows 版；在程序所在文件夹打开 PowerShell，用 .\\cloudflared.exe 代替下文的 cloudflared。",
+    "level": 0
+  },
+  {
+    "type": "link",
+    "text": "cloudflared 官方下载说明",
+    "href": "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/"
+  },
+  {
+    "type": "heading",
+    "text": "Mac 用户",
+    "level": 3
+  },
+  {
+    "type": "text",
+    "text": "苹果 Intel 和 M 系列芯片的 Mac 都可以使用。打开“终端”，如果已经装有 Homebrew，运行下面两条命令：",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "brew install cloudflared\ncloudflared --version",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "没有 Homebrew，也可以从上方的官方下载链接下载：M 系列选 Darwin arm64，Intel 选 Darwin amd64。这里的苹果支持指 Mac；iPhone 和 iPad 用浏览器访问生成的网址即可。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "已有本地网页就继续使用。Mac 若要临时建测试网页，在测试文件夹打开终端，安装 Python 3 后运行下方命令；保持这个窗口开启。",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "python3 -m http.server 8081 --bind 127.0.0.1",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "第二步 Windows 和 Mac 启动隧道",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "不需要进入原来的 frp 文件夹，也不需要填写配置文件。在新窗口运行：",
+    "level": 0
+  },
+  {
+    "type": "code",
+    "text": "cloudflared tunnel --url http://127.0.0.1:8081",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "这里的地址是 cloudflared 所在电脑能够访问的网页。本地服务不是 8081，就改成自己的端口；网页在内网另一台电脑上，就填写那台电脑的内网 IP 和端口，并先确认能访问。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "保持这个窗口打开，等待它生成 HTTPS 网址。下方看日志里的三个位置。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "第三步 复制网址并用手机测试",
+    "level": 2
+  },
+  {
+    "type": "image",
+    "src": "/frp/image5.png",
+    "text": "Cloudflare 实测截图 启动命令在顶部 临时网址在中部 连接成功日志在底部",
+    "boxes": [
+      [
+        2.0005830608699866,
+        13.500805555555557,
+        70.00003920335924,
+        3.4995555555555558
+      ],
+      [
+        21.99962436053975,
+        39.70161111111111,
+        74.99923375252416,
+        3.9017222222222223
+      ],
+      [
+        2.0005830608699866,
+        91.59874999999998,
+        96.00082968563896,
+        5.499805555555555
+      ]
+    ],
+    "command": false
+  },
+  {
+    "type": "text",
+    "text": "窗口中 https 开头、trycloudflare.com 结尾的地址，就是本次的公网入口。出现 Registered tunnel connection 表示隧道已连接。复制自己生成的网址，手机关闭 Wi-Fi，用移动网络打开，看到测试页面就成功了。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "默认情况下，任何拿到临时网址的人都能打开你的网页，不要把链接发到不该公开的群或页面。敏感服务需先配置访问控制。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "截图里的网址是本次演示地址，不要照抄。临时网址在程序退出后失效，重新启动通常会变化；本地网页服务和 cloudflared 都要保持运行。HTTPS 加密传输，但网页的登录与权限仍需自己设置。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "打不开时 先查这三处",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "本地地址都打不开：先检查网页服务和端口。公网返回 502：检查 --url 后的地址是否正确、本地网页是否还在运行。隧道连不上：检查网络连接和日志，不要只凭某一条提示判断失败。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "Cloudflare 固定域名 无需自己的云服务器",
+    "level": 1
+  },
+  {
+    "type": "text",
+    "text": "这一节是可选的正式 Tunnel：需要 Cloudflare 账号，以及已接入该账号的自有域名；仍不需要购买云服务器。它和上面的免账号临时隧道是两条路线。先确认本地网页与 cloudflared 都正常，关闭临时隧道窗口后再做本节。"
+  },
+  {
+    "type": "heading",
+    "text": "第一步 在本机授权并创建隧道",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "在运行 cloudflared 的那台电脑操作。执行 login 后会给浏览器授权地址，由你自己登录并选择自己的域名。然后创建 home-web 隧道，记下输出的 UUID，以及保存的 .json 凭据路径。凭据文件和 cert.pem 不要发给别人。"
+  },
+  {
+    "type": "code",
+    "text": "cloudflared tunnel login\ncloudflared tunnel create home-web\ncloudflared tunnel list"
+  },
+  {
+    "type": "heading",
+    "text": "第二步 建立 config.yml",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "Windows 默认配置目录是 C:\\Users\\你的用户名\\.cloudflared；Mac 是 ~/.cloudflared。这里新建 config.yml，不是 config.yml.txt。tunnel 填刚才输出的 UUID，credentials-file 填创建时输出的完整 JSON 路径。下例是 Windows 写法；Mac 把路径改为 /Users/你的用户名/.cloudflared/UUID.json。"
+  },
+  {
+    "type": "code",
+    "text": "tunnel: 你的隧道UUID\ncredentials-file: C:/Users/你的用户名/.cloudflared/你的隧道UUID.json\ningress:\n  - hostname: web.example.com\n    service: http://127.0.0.1:8081\n  - service: http_status:404"
+  },
+  {
+    "type": "text",
+    "text": "web.example.com 换成自己的子域名。只用空格缩进，不能用 Tab。该子域名不要同时建指向服务器 IP 的 A 记录；正式 Tunnel 使用下一步生成的 CNAME。已有同名记录先核对用途，避免覆盖其他网站。"
+  },
+  {
+    "type": "heading",
+    "text": "第三步 绑定 DNS 并运行",
+    "level": 2
+  },
+  {
+    "type": "code",
+    "text": "cloudflared tunnel route dns home-web web.example.com\ncloudflared tunnel run home-web"
+  },
+  {
+    "type": "text",
+    "text": "默认目录中有 config.yml 时可以直接运行上述命令。若放在别处，用 cloudflared tunnel --config \"配置文件完整路径\" run home-web。手机用移动网络打开 https://web.example.com；重启同一个正式隧道时，域名保持不变。"
+  },
+  {
+    "type": "text",
+    "text": "想在 Windows 登录后自启，可以沿用前面的任务计划程序方法：程序填 cloudflared.exe 的完整路径（运行 where.exe cloudflared 查找），参数填 tunnel --config \"配置文件完整路径\" run home-web；不要再使用临时隧道的 --url 命令。仍然要保证本地网页自启。正式 Tunnel 本身不等于访问权限控制，私人服务还需要网页登录或 Cloudflare Access。"
+  },
+  {
+    "type": "link",
+    "text": "Cloudflare 官方正式隧道操作说明",
+    "href": "https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/create-local-tunnel/"
+  },
+  {
+    "type": "heading",
+    "text": "两种方案的优缺点",
+    "level": 1
+  },
+  {
+    "type": "heading",
+    "text": "frp 适合已有服务器 希望自己控制入口的人",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "优点：公网 IP 稳定时入口可以保持不变，也可以绑定自己的域名；端口、转发规则和服务端由自己管理。除了网页，frp 还可以按需求配置其他类型的转发。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "缺点：需要云服务器，机器和流量可能产生费用；安全组、服务进程、HTTPS 和更新都要自己维护。连接速度取决于服务器线路、带宽和本地上行，不能只看服务器配置。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "Cloudflare 临时隧道适合快速演示和临时分享",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "优点：无需自备云服务器、域名或账号，安装 cloudflared 后就能生成带 HTTPS 的临时网址。已有网页服务时，不用再装 frp、Nginx 或申请证书。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "缺点：临时网址重启通常会变化，不适合当作长期固定入口；速度和可用性依赖本地网络及 Cloudflare 的连接情况。Quick Tunnel 没有持续在线保证，并发中的请求上限为 200，超出会返回 429；不支持 SSE，不适合依赖这类流式连接的应用。",
+    "level": 0
+  },
+  {
+    "type": "text",
+    "text": "两种方法都需要本地网页与连接程序保持运行。电脑休眠、断网或程序退出，外网访问就会中断。需要稳定长期使用时，再考虑正式隧道、固定域名、常驻运行和访问控制。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "怎么选",
+    "level": 2
+  },
+  {
+    "type": "text",
+    "text": "临时给别人看一个页面，先试 Cloudflare；已经有服务器、想自己控制访问入口，再用 frp。网页需要账号密码时，先确认使用 HTTPS，并配置好网页自己的登录权限。",
+    "level": 0
+  },
+  {
+    "type": "heading",
+    "text": "排错 按这一顺序检查",
+    "level": 1
+  },
+  {
+    "type": "text",
+    "text": "① 本地网页打不开：先检查网页进程、文件夹、端口。② frpc 登录失败：核对公网 IP、7890 和 Token。③ 登录成功但无 start proxy success：看日志中的端口占用或代理报错。④ 公网超时：查云安全组与系统防火墙。⑤ HTTPS 502：查 frpc 与本地网页是否在线。⑥ 证书申请失败：查 DNS、80 入站和 Nginx 是否能响应。不要一上来就改所有配置。"
+  },
+  {
+    "type": "text",
+    "text": "浏览器证书警告不能靠点击忽略来解决；先核对访问的是证书对应域名或 IP、证书有效期与续期日志。HTTPS 只负责传输加密，公开网页的登录权限仍需应用自己设置。"
+  },
+  {
+    "type": "text",
+    "text": "frp 0.72.0 的客户端默认开启 TLS，和浏览器的 HTTP/HTTPS 入口是不同的两段；删掉显式 tls.enable 配置不表示该版本默认关闭加密。"
+  },
+  {
+    "type": "link",
+    "text": "frp 官方 TLS 默认行为",
+    "href": "https://gofrp.org/en/docs/features/common/network/network-tls/"
+  },
+  {
+    "type": "link",
+    "text": "Cloudflare Quick Tunnel 限制",
+    "href": "https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/"
+  },
+  {
+    "type": "link",
+    "text": "Certbot 官方 Nginx 和续期说明",
+    "href": "https://eff-certbot.readthedocs.io/en/stable/using.html"
+  }
+]

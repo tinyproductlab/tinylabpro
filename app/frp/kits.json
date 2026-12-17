@@ -1,0 +1,10 @@
+{
+  "frp-https-kit.zip": {
+    "bytes": 1911475,
+    "sha256": "3a9ebdea25db21bb19147dce0e30fd54c35a53da5658d3ca824dd0fe33efe1ae"
+  },
+  "cloudflare-tunnel-windows-kit.zip": {
+    "bytes": 32635,
+    "sha256": "5a179dc645a04e7ccb386cd22853563084924a6992762374c66bc80ef714fa37"
+  }
+}

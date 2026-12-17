@@ -1,0 +1,56 @@
+[
+  {
+    "project": "rustdesk",
+    "version": "1.5.4",
+    "name": "rustdesk-1.5.4-aarch64.dmg",
+    "sha256": "efac60042299af7e924c2fb0f1139cfee94bce05bd5e073a2e7cbc423af598ab",
+    "label": "macOS（Apple 芯片）",
+    "source": "https://github.com/rustdesk/rustdesk/tree/1.5.4",
+    "objectKey": "rustdesk/1.5.4/rustdesk-1.5.4-aarch64.dmg"
+  },
+  {
+    "project": "rustdesk",
+    "version": "1.5.4",
+    "name": "rustdesk-1.5.4-aarch64.msi",
+    "sha256": "284a34cd94820fe75474612745d25032bcc1ce056edc0ef4d8e626a17052d77c",
+    "label": "Windows ARM64",
+    "source": "https://github.com/rustdesk/rustdesk/tree/1.5.4",
+    "objectKey": "rustdesk/1.5.4/rustdesk-1.5.4-aarch64.msi"
+  },
+  {
+    "project": "rustdesk",
+    "version": "1.5.4",
+    "name": "rustdesk-1.5.4-x86_64.dmg",
+    "sha256": "cfeeefec7576a4a2c2ab1d438edbb83060121c5c35db462de021a938873a0a00",
+    "label": "macOS（Intel）",
+    "source": "https://github.com/rustdesk/rustdesk/tree/1.5.4",
+    "objectKey": "rustdesk/1.5.4/rustdesk-1.5.4-x86_64.dmg"
+  },
+  {
+    "project": "rustdesk",
+    "version": "1.5.4",
+    "name": "rustdesk-1.5.4-x86_64.msi",
+    "sha256": "ed73b724f3e35adadf5c8ec424a03fee88729b37b7553379719a50f2b99c65fd",
+    "label": "Windows 64 位（Intel 或 AMD）",
+    "source": "https://github.com/rustdesk/rustdesk/tree/1.5.4",
+    "objectKey": "rustdesk/1.5.4/rustdesk-1.5.4-x86_64.msi"
+  },
+  {
+    "project": "rustdesk-server",
+    "version": "1.1.16",
+    "name": "rustdesk-server-linux-amd64.zip",
+    "sha256": "0565c41affe6c3f409b0bddfaf5a24ccbf3f64f5f8e3fec250b69a0d5f6bdbcf",
+    "label": "Linux x86_64 服务端",
+    "source": "https://github.com/rustdesk/rustdesk-server/tree/1.1.16",
+    "objectKey": "rustdesk/1.1.16/rustdesk-server-linux-amd64.zip"
+  },
+  {
+    "project": "rustdesk-server",
+    "version": "1.1.16",
+    "name": "rustdesk-server-linux-arm64v8.zip",
+    "sha256": "6a4ae3c5ca257a4278ded72fd17eb2ca4eeb0356a5425e63a3e7fcb0ec6c155c",
+    "label": "Linux ARM64 服务端",
+    "source": "https://github.com/rustdesk/rustdesk-server/tree/1.1.16",
+    "objectKey": "rustdesk/1.1.16/rustdesk-server-linux-arm64v8.zip"
+  }
+]

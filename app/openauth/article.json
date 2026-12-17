@@ -1,0 +1,223 @@
+[
+  {
+    "type": "text",
+    "text": "上次我分享过一篇用免费服务器搭建账号系统的教程，没想到挺受欢迎。有些朋友没领到服务器，问我还有没有别的办法。"
+  },
+  {
+    "type": "text",
+    "text": "这次我们用 Cloudflare 和之前领到的免费域名，从零搭一套账号系统。搭好后，就能用邮箱收验证码、注册和登录。全程用浏览器操作，你可以直接在 Cloudflare 后台部署，也可以让它连接你的 GitHub 仓库。"
+  },
+  {
+    "type": "heading",
+    "text": "第一步　准备账号、域名和发件邮箱"
+  },
+  {
+    "type": "text",
+    "text": "先准备一个 Cloudflare 账号。只有选 GitHub 部署的朋友才需要 GitHub 账号。我用 tinylabpro.com 举例，给账号系统留一个子域名 auth.tinylabpro.com。手头没有域名，先用 Cloudflare 分配的 workers.dev 地址也可以。"
+  },
+  {
+    "type": "text",
+    "text": "再准备一个能通过 SMTP 发信的邮箱。平时用的邮箱也可以，只要服务商开通了 SMTP，并允许 Cloudflare 连接。这个邮箱负责发验证码，注册的人用自己的邮箱收验证码。我这次用 OquMail 的 auth@tinylabpro.com 演示。想用自己的域名搭邮箱，可以看我之前分享的这个文章。"
+  },
+  {
+    "type": "heading",
+    "text": "第二步　选择一种方式部署到 Cloudflare"
+  },
+  {
+    "type": "text",
+    "text": "下面两种方式选一种就行。Worker 负责运行网站，D1 负责保存账号等数据。"
+  },
+  {
+    "type": "subheading",
+    "text": "方式一　直接在 Cloudflare 后台部署"
+  },
+  {
+    "type": "text",
+    "text": "下载并解压 OpenAuth-Cloudflare.zip。里面的 worker.js 是网站代码，init-d1.sql 用来给新数据库建表。"
+  },
+  {
+    "type": "text",
+    "text": "先照着下面三张图建一个空的 D1 数据库，然后在 Console 运行 init-d1.sql。可以先粘贴全文，如果控制台放不下，就按文件顺序逐条执行。新数据库初始化一次就够了。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/31-cf-d1-list.png",
+    "text": "展开 Storage & databases，打开 D1 SQLite Database，再点 Create Database。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/32-cf-d1-create.png",
+    "text": "数据库名称可以填 openauth-center，填好后点 Create。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/33-cf-d1-console.png",
+    "text": "打开 Console，把 init-d1.sql 里的 SQL 粘贴到输入框，再点 Execute。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/28-cf-hello-menu.png",
+    "text": "在创建菜单选择「从 Hello World! 开始」。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/29-cf-deploy-hello.png",
+    "text": "填好 Worker 名称后，点右下角的「部署」。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/42-cf-worker-runtime.png",
+    "text": "在 Worker 的 Settings 里找到 Runtime。兼容日期选 2026-08-27 或更新，兼容标志添加 nodejs_compat。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/43-cf-d1-binding-type.png",
+    "text": "在 Settings 的 Bindings 点 Add binding，选择 D1 Database，再点 Add Binding。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/44-cf-d1-binding-form.png",
+    "text": "Variable name 填 DB，Production 的 D1 database 选刚建好的数据库，再点 Add Binding。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/45-cf-worker-editor.png",
+    "text": "打开 Edit code，在左侧选 worker.js，把默认代码替换为部署包中的 worker.js，再点右上方的 Deploy。"
+  },
+  {
+    "type": "subheading",
+    "text": "方式二　连接自己的 GitHub 仓库"
+  },
+  {
+    "type": "text",
+    "text": "下载并解压 OpenAuth-GitHub.zip。在 GitHub 新建仓库。创建时可以勾选 Add a README，这样进入仓库就能看到 Add file 菜单。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/39-github-add-file.png",
+    "text": "打开仓库的 Code 页面，点 Add file，再选 Upload files。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/40-github-upload-files.png",
+    "text": "把解压出来的文件和文件夹拖进上传区，保留 src、public 和 migrations 等目录。确认 package.json 和 wrangler.jsonc 在仓库最外层，再点 Commit changes。"
+  },
+  {
+    "type": "text",
+    "text": "按前面的 D1 创建图，在 Cloudflare 建一个名为 openauth-center 的空数据库。这条路线会在部署时自动建表。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/41-cf-d1-copy-id.png",
+    "text": "在 D1 列表找到刚创建的数据库，点 ID 列里的复制按钮（Copy UUID）。截图用测试数据库演示，操作时复制你自己的 ID。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/07-d1-database-id.png",
+    "text": "回到 GitHub 打开 wrangler.jsonc，点铅笔编辑。在 d1_databases 找到 binding 为 DB 的那一项，按红框加上 \"database_id\"。把图里的占位值换成你刚复制的 ID，点 Commit changes 保存。"
+  },
+  {
+    "type": "text",
+    "text": "回到 Cloudflare 的 Workers & Pages，创建应用时选你的 GitHub 仓库。Worker 名称用 wrangler.jsonc 里的 name，根目录用仓库根目录，部署命令填 npm run deploy。这个命令会部署网站并给 D1 建表。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/30-cf-connect-github.png",
+    "text": ""
+  },
+  {
+    "type": "subheading",
+    "text": "把自定义域名绑定到 Worker"
+  },
+  {
+    "type": "text",
+    "text": "主域名需要先在同一个 Cloudflare 账号中启用。绑定子域名后，Cloudflare 会自动配置 DNS 和 HTTPS 证书。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/36-cf-worker-domains.png",
+    "text": "点 Worker 顶部的 Domains，再点 Add Domain。搜索自己的主域名，按面板提示绑定子域名。下方红框是我绑定好的 auth.tinylabpro.com。"
+  },
+  {
+    "type": "text",
+    "text": "记下你的站点地址，下一步要用到。如果用 workers.dev，可以跳过域名绑定，直接复制 Cloudflare 分配给你的完整地址。"
+  },
+  {
+    "type": "heading",
+    "text": "第三步　在 Cloudflare 配置站点和发件邮箱"
+  },
+  {
+    "type": "text",
+    "text": "打开 Worker 的 Settings → Variables and secrets，点 Add variable。每项配置都加一行，Key 填变量名，Value 填实际值。填完点 Add variable and deploy。已有的变量，点对应行的铅笔编辑。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/34-cf-worker-variables.png",
+    "text": ""
+  },
+  {
+    "type": "text",
+    "text": "用密码管理器生成至少 32 个字符的随机字符串。Key 填 BETTER_AUTH_SECRET，Value 粘贴生成的字符串，并打开 Secret。"
+  },
+  {
+    "type": "text",
+    "text": "这里先指定管理员邮箱。Key 填 BOOTSTRAP_ADMIN_EMAIL，Value 填你自己能收邮件的邮箱。第四步用这个邮箱注册。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/35-cf-worker-variable-form.png",
+    "text": "站点地址填写示例。Key 填 BETTER_AUTH_URL，Value 填你的完整 HTTPS 站点地址。我这里填 https://auth.tinylabpro.com，末尾不加斜杠。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/37-cf-smtp-configured.png",
+    "text": "已保存的发件配置。以 SMTP 主机名为例，Key 填 SMTP_HOST，Value 填你的邮箱服务商提供的 SMTP 主机名。我用 OquMail，所以填 mail.oqumail.com。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/38-cf-smtp-edit.png",
+    "text": "点 SMTP_HOST 这一行右侧的铅笔，就能打开编辑面板。"
+  },
+  {
+    "type": "text",
+    "text": "发件邮箱还要填四项。SMTP_PORT 按服务商的说明填 587（STARTTLS）或 465（SSL/TLS），我这次用 587。SMTP_USER 填发件账号，SMTP_FROM 填该账号允许使用的发件地址。SMTP_PASSWORD 填服务商提供的 SMTP 密码或授权码，并打开 Secret。"
+  },
+  {
+    "type": "text",
+    "text": "保存并部署后，在你自己的站点地址后加上 /health。我这里打开的是 https://auth.tinylabpro.com/health。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/46-cf-health-result.png",
+    "text": "看到 {\"ready\":true}，说明站点和数据库已就绪。接着到注册页发送验证码，邮箱实际收到邮件才算发信成功。"
+  },
+  {
+    "type": "heading",
+    "text": "第四步　收验证码并初始化管理员"
+  },
+  {
+    "type": "text",
+    "text": "打开你的网站，点「创建账号」。填管理员邮箱和图形验证码，再点「发送邮件验证码」。把收到的六位验证码填回网页，设好密码并注册。"
+  },
+  {
+    "type": "image",
+    "src": "/openauth/47-admin-bootstrap.png",
+    "text": "用 BOOTSTRAP_ADMIN_EMAIL 填的邮箱登录，从个人中心打开「管理后台」，点「初始化管理员」。看到应用管理表单，就可以开始管理这个站点了。图中是初始化前的演示界面。"
+  },
+  {
+    "type": "heading",
+    "text": "第五步　用普通用户邮箱再试一遍"
+  },
+  {
+    "type": "text",
+    "text": "再开一个无痕窗口，用另一个邮箱注册。能收到验证码并登录，就完成了普通用户测试。以后想让自己的其他网站共用这套登录，可以在管理后台创建应用，填写回调地址，再用生成的 Client ID 接入 OIDC。"
+  },
+  {
+    "type": "text",
+    "text": "我这次没额外花服务器或域名的钱。测试时密码登录成功了，但有一次 CPU 用量超过 Workers 免费版的标称预算。打算长期用的话，先用自己的站点测一下登录是否稳定。"
+  },
+  {
+    "type": "text",
+    "text": "搭好以后，回复「账号系统」，可以领取进阶加固清单，里面有注册限流、回调地址检查和 D1 备份恢复。"
+  }
+]
