@@ -4,6 +4,7 @@ import { InfoPage } from '@/components/info-page';
 import { tools } from '@/lib/tool-catalog';
 import { shareItems } from '@/lib/share-catalog';
 import { shareArticles } from '@/lib/share-articles';
+import { mergedShareSlugs } from '@/lib/share-articles/resources';
 import styles from './page.module.css';
 import { ArticleDirectory } from './article-directory';
 import { articleSearchEntries } from '@/lib/share-articles/search';
@@ -15,12 +16,13 @@ export const metadata: Metadata = {
 };
 
 export default function SharePage() {
+  const featured = shareItems.filter(item => !mergedShareSlugs.has(item.slug));
   return <InfoPage className={styles.page} title="好物分享" intro="把值得收藏的服务、教程和邀请入口放在一起，持续更新。">
     <p><a href="#wechat-articles" className="text-sm font-semibold text-[#2954e8]">查看公众号图文归档 ↓</a></p>
     <section aria-label="分享列表">
-      <div className={styles.heading}><span>精选分享</span><span>{shareItems.length} 个分享</span></div>
+      <div className={styles.heading}><span>精选分享</span><span>{featured.length} 个分享</span></div>
       <div className={styles.grid}>
-        {shareItems.map(item => <a key={item.slug} href={item.href} className={styles.card}>
+        {featured.map(item => <a key={item.slug} href={item.href} className={styles.card}>
           <div className={styles.cardTop}>
             <span className={`${styles.mark} ${styles[item.tone]}`} aria-hidden="true">{item.mark}</span>
             <span className={styles.category}>{item.category}</span>
