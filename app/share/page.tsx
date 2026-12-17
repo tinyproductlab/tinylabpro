@@ -5,6 +5,8 @@ import { tools } from '@/lib/tool-catalog';
 import { shareItems } from '@/lib/share-catalog';
 import { shareArticles } from '@/lib/share-articles';
 import styles from './page.module.css';
+import { ArticleDirectory } from './article-directory';
+import { articleSearchEntries } from '@/lib/share-articles/search';
 
 export const metadata: Metadata = {
   title: '好物分享',
@@ -31,13 +33,7 @@ export default function SharePage() {
     </section>
     <section id="wechat-articles" aria-labelledby="wechat-articles-title">
       <div className={styles.heading}><div><h2 id="wechat-articles-title" className="text-2xl font-bold text-slate-950">公众号图文归档</h2><p className="mt-2 text-sm">小产品实验室的实测记录与教程，按日期整理。</p></div><span>{shareArticles.length} 篇文章</span></div>
-      <div className={styles.grid}>
-        {shareArticles.map(article => <a key={article.slug} href={`/share/articles/${article.slug}`} className={styles.card}>
-          {article.cover && <img src={article.cover} alt="" loading="lazy" className={styles.cover} />}
-          <div className={styles.cardTop}><span className={styles.category}>{article.date || '公众号修订版'} · 图文</span></div>
-          <h3>{article.title}</h3><p>{article.excerpt}</p><span className={styles.open}>阅读图文 <ArrowUpRight size={16} aria-hidden="true" /></span>
-        </a>)}
-      </div>
+      <ArticleDirectory entries={articleSearchEntries} />
     </section>
     <section aria-label="小产品实验室小游戏">
       <h2 className="mb-5 text-2xl font-bold">小产品实验室小游戏</h2>
