@@ -55,3 +55,18 @@
   .resultCard { gap: 10px; padding: 12px; }
   .resultCard img { width: 60px; height: 54px; }
 }
+
+/* Compact article index */
+.resultList { gap: 0; border-top: 1px solid #e2e8f0; }
+.resultCard { align-items: center; gap: 10px; padding: 11px 4px; background: transparent; border: 0; border-bottom: 1px solid #e2e8f0; border-radius: 0; }
+.resultCard:hover { background: #eaf0ff; }
+.resultCard > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.resultCard h3 { font-size: 16px; font-weight: 600; margin: 0; line-height: 1.5; }
+.resultCard .category { font-size: 12px; white-space: nowrap; }
+.directory { padding: 12px; border-radius: 10px; }
+.directoryLinks a { padding: 5px 7px; font-size: 13px; }
+@media (max-width: 760px) {
+  .resultCard { padding: 10px 2px; }
+  .resultCard > div { display: block; }
+  .directoryLinks { max-height: 130px; }
+}

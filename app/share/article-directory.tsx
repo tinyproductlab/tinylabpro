@@ -47,9 +47,8 @@ export function ArticleDirectory({ entries }: { entries: Entry[] }) {
       <p className={styles.resultCount} role="status">找到 {results.length} 篇文章</p>
       <div className={styles.resultList}>
         {results.map(article => <a key={article.slug} href={`/share/articles/${article.slug}`} className={styles.resultCard}>
-          {article.cover && <img src={article.cover} alt="" loading="lazy" />}
-          <div><span className={styles.category}>{article.date || '公众号修订版'} · 图文</span><h3>{article.title}</h3><p>{article.excerpt}</p></div>
-          <ArrowUpRight size={17} aria-hidden="true" />
+          <div><h3>{article.title}</h3><span className={styles.category}>{article.date || '公众号修订版'}</span></div>
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>)}
         {!results.length && <p className={styles.emptyResults}>没有找到相关文章，请换个关键词试试。</p>}
       </div>
